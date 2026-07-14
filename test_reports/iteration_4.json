@@ -1,0 +1,33 @@
+{
+  "summary": "Phase 4 frontend E2E: milestone order tracking, loyalty punch card, redemption, and signed-out state — all pass. Signed in as maria@pietros.app/pizza123 at 390x844. Delivery order → tracking screen renders: tracking-status-label 'Order Received', tracking-status-icon, order-eta-window 'Arriving 10:26 PM – 10:41 PM', schematic-map + schematic-vehicle visible with correct caption ('Schematic route — the marker moves at milestones only, not live GPS'), 6-milestone list ('Order Received' current with 'Now', others '—'). Waited 24s → status advanced to 'Preparing' with completed 'Order Received' showing real time (9:46 PM). Waited +25s → 'In the Oven' with 'Preparing' completed time (9:47 PM). Vehicle left = 10% pre-out_for_delivery (correct, fraction=0). tracking-punches-note reads exactly 'This order earned 1 Pizza Club punch!'. Done → Orders tab shows LIVE label ('In the Oven') on the card (not stuck at 'Order Received'); tapping reopens tracking with same live status. Pickup variant: schematic-map is NOT rendered (count=0), 'Pickup At' Store card is present, milestone list contains 'Ready for Pickup' and does NOT contain 'Out for Delivery' ✓. Loyalty home card before order: '1 of 10 punches — 9 more pizzas until your FREE large 1-topping pizza'. After 2 pizza orders: '3 of 10 — 7 more pizzas...' (1 welcome + 2 earned). Tapping opens /loyalty with punch grid, loyalty-progress-label '3 of 10 — 7 more pizzas to a FREE large 1-topping pizza', How It Works rows present. Seeded 8 extra punches via localStorage → Home card 'Your FREE large 1-topping pizza is ready — tap to redeem!'; loyalty-screen label 'Your FREE large 1-topping pizza is ready!'; loyalty-redeem-button visible; clicking adds '14\" Thin Pizza — Pizza Club Reward' at $0.00 to /cart with breakdown-subtotal $0.00. Post-redeem loyalty resets: with 1 redemption + 9 earned punches + 1 welcome = 0/10 punches (Home says '0 of 10 punches — 10 more pizzas until…'). Signed-out Home shows '1 of 10 punches — 9 more pizzas until…' (welcome only) and loyalty screen shows loyalty-signin-button. No expo-notifications console errors on web (only a benign warning: 'Listening to push token changes is not yet fully supported on web'). Persisting deprecation warning 'shadow* style props are deprecated. Use boxShadow' still present (carried from prior iterations).",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Home loyalty-progress-card", "issues": ["Wording differs slightly from the loyalty screen: Home says 'X of 10 punches — Y more pizzas UNTIL your FREE large 1-topping pizza' while the loyalty screen says 'X of 10 — Y more pizzas TO a FREE large 1-topping pizza'. Not a bug — both are correct — but consider unifying the copy for polish."]},
+      {"screen": "Global (react-native-web)", "issues": ["Persistent console warning: 'shadow*' style props are deprecated — use boxShadow (carried over from iterations 1-3, non-blocking)."]}
+    ]
+  },
+  "test_report_links": [],
+  "action_items": [
+    "None blocking for Phase 4 acceptance. Optional polish: (1) unify Home vs Loyalty-screen progress copy; (2) migrate deprecated shadow* -> boxShadow.",
+    "Carried over from iteration 3 (NOT re-verified as fixed): after clicking address-save-button in Delivery checkout, the newly added address is not auto-selected — user must tap the radio manually. Test workaround still required. Consider adding useEffect in checkout.tsx to auto-select the newest address."
+  ],
+  "critical_code_review_comments": [
+    "tracking.ts DEMO_TIMELINE + statusAt() are pure and deterministic against order.createdAt — good; unit tests already cover.",
+    "order/[id].tsx polls every 2s via setInterval and clears when isTerminal — memory-safe. Uses statusRef to avoid stale closures.",
+    "SchematicMap.tsx uses percentage-based positioning with routeFraction — vehicle jumps at milestones only (no simulated live GPS) — matches design intent.",
+    "loyalty.ts model is elegant: rawPunches = WELCOME + fromOrders - redemptions*10, clamped to 10. Redeem writes atomic map to AsyncStorage keyed by email.",
+    "loyalty.tsx redeems then router.back() + router.push('/cart') — works on web; consider replace to avoid deep stack.",
+    "orders.tsx computes liveStatus per render via statusAt(now) — good; card label reflects real-time progression."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A (frontend-only test per request)", "frontend": "11/11 Phase 4 scenarios pass (tracking initial + progression + ETA + schematic + punches note + pickup variant + orders live label + reopen + loyalty home/screen + redemption + reset + signed-out)"},
+  "test_credentials": "maria@pietros.app / pizza123",
+  "seed_data_creation": "For redemption test: injected localStorage 'pietros-orders' with a PZ-9999 order having punchesEarned:8 (as instructed). For post-redeem reset check: seeded pietros-loyalty-redemptions {'maria@pietros.app':1} plus a punchesEarned:9 order. Cleared localStorage between independent runs.",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Verified new testIDs: tracking-status-label, tracking-status-icon, order-eta-window, schematic-map, schematic-vehicle, milestone-list, milestone-<status>, tracking-punches-note, loyalty-progress-card, loyalty-screen, loyalty-punch-card, loyalty-progress-label, loyalty-redeem-button, loyalty-signin-button, loyalty-close-button, order-card-PZ-<id>. Tabs use aria role='tab'; the '/cart' route hides the tab bar so use router or direct URL to navigate away. Address auto-select bug from iter 3 still requires manual radio tap workaround in tests. Milestone ticker polls every 2s; safe wait = 22s for Preparing, +25s for In the Oven. ETA displays with en-dash ('10:26 PM – 10:41 PM').",
+  "rca_of_the_issue": "No new issues found in Phase 4."
+}

@@ -1,0 +1,46 @@
+{
+  "summary": "Phase 2 frontend E2E test of Pietro's Pizzeria at 390x844. All 14 requested feature areas pass: pizza builder (default $13.35, +sausage $15.10, size->16 $16.35, crust->Stuffed retains 16 $20.10, cheese Extra +topping $22.35, cheese None $20.10, half-and-half Left ½ keeps $15.10); add-item fries qty=3 -> $10.50 with correct button label; calzone base $9.60, +3 toppings $12.30, 4th blocked (price capped, but see minor note); Pietro's Deluxe sized item 16\" -> $25.05; cart FAB count/subtotal correct; cart edits (qty+/qty- to 0 removes/remove button/clear-with-confirm) work; price breakdown math (8.75% tax) correct ($52.45/$4.59/$57.04); footnote mentions $5.00 delivery; Home Reorder pre-fills 3 lines with subtotal $27.35 and navigates to /cart; Featured 'Add to Order' opens add-item with size segment; cart persistence via zustand+AsyncStorage(localStorage) survives page reload; checkout button triggers Phase 3 window.alert. No blocking issues.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Calzone add-item sheet", "issues": ["4th topping Switch on react-native-web renders as a <div role='switch'> WITHOUT the HTML `disabled` or `aria-disabled` attribute, so screen readers / automated tests can't detect the disabled state. The functional block works (toggleCalzoneTopping early-returns and price stays capped), but consider forwarding `disabled` to aria-disabled or dimming opacity for better a11y/testability."]},
+      {"screen": "Global (react-native-web)", "issues": ["Persisting non-blocking console warning: 'shadow*' style props are deprecated. Use boxShadow (carried over from iteration 1)."]}
+    ]
+  },
+  "test_report_links": [],
+  "action_items": [
+    "Optional: expose disabled state on the calzone topping Switch via aria-disabled on web so it's programmatically discoverable (current behavior is functionally correct — price is capped at max 3).",
+    "Optional (carried from iter 1): migrate deprecated shadow* -> boxShadow to silence RN Web console warning."
+  ],
+  "critical_code_review_comments": [
+    "cartStore uses zustand+persist with AsyncStorage -> works on web via localStorage under key 'pietros-cart'. Persistence verified across reload.",
+    "pizza-builder: config memoization deps include toppings by reference; setToppings creates new array so re-render is correct; priceForPizza is pure — good.",
+    "Segmented (web): renders labels as clickable buttons — test scripts should click by visible label text (e.g. 'Left ½', 'Thin', '16\"'). Works reliably.",
+    "cart.tsx uses window.confirm on web for Clear — page.on('dialog') accept works. Checkout button uses notify() which becomes window.alert on web.",
+    "OrderAgainCard.reorder() calls addLines(order.cartLines) then router.push('/cart') — persisted state matches breakdown (subtotal $27.35).",
+    "AddItemScreen Switch `disabled={!on && calzoneToppings.length >= CALZONE_MAX_TOPPINGS}` — RN Web doesn't propagate disabled to DOM; consider aria-disabled fallback."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A (skipped per request)", "frontend": "100% (14/14 requested test cases pass)"},
+  "test_credentials": "N/A — no auth in Phase 2",
+  "seed_data_creation": "None; localStorage 'pietros-cart' key was cleared before flows to ensure clean state.",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Phase 2 verified. Key notes: (1) On web, RN Switch renders as <div role='switch'>, so query 'switch value' via inspecting element or by driving toggleTopping through click on data-testid wrapper (not is_disabled). (2) Segmented is @expo/ui community control — click labels by visible text inside the wrapper div with the segment testID. (3) window.confirm/alert requires page.on('dialog', accept). (4) cart persistence uses localStorage key 'pietros-cart'; clear it between tests for deterministic state. (5) cart-screen at /cart route is not modal on web reload — direct-loading /cart works and hydrates from localStorage. Verified testIDs used: pizza-builder-screen, add-item-screen, cart-screen, crust-segment, size-segment, sauce-segment, cheese-segment, topping-switch-<id>, topping-placement-<id>, calzone-topping-<id>, item-size-segment, item-qty-plus/minus, add-item-button, add-to-order-button, builder-price, view-cart-fab, cart-fab-count, cart-fab-subtotal, cart-line-<id>, cart-line-total-<id>, cart-qty-<id>-plus/-minus, cart-remove-<id>, cart-clear-button, cart-browse-menu-button, breakdown-subtotal/tax/total, checkout-button, reorder-button, featured-customize-button, special-instructions-input, category-back-button, menu-item-<id>.",
+  "verified_math": {
+    "thin14_plus_sausage": "13.35+1.75=$15.10 ✓",
+    "thin16_plus_sausage": "14.35+2.00=$16.35 ✓",
+    "stuffed16_plus_sausage": "17.85+2.25=$20.10 ✓",
+    "stuffed16_sausage_extra_cheese": "17.85+2.25+2.25=$22.35 ✓",
+    "stuffed16_sausage_none_cheese": "17.85+2.25=$20.10 ✓",
+    "half_left_price_parity": "$15.10 unchanged ✓",
+    "fries_qty3": "3*3.50=$10.50 ✓",
+    "calzone_base": "$9.60 ✓",
+    "calzone_3toppings": "9.60+3*0.90=$12.30 ✓",
+    "deluxe_16": "$25.05 ✓",
+    "cart_breakdown_3lines": "sub=$52.45, tax=52.45*0.0875≈$4.59, total=$57.04 ✓",
+    "reorder_subtotal": "16.85+3.75+6.75=$27.35, tax $2.39, total $29.74 ✓"
+  }
+}

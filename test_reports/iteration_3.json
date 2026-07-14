@@ -1,0 +1,46 @@
+{
+  "summary": "Phase 3 frontend E2E test of Pietro's Pizzeria at 390x844. 13/13 requested feature areas verified functionally correct (auth email sign-in/sign-up/errors, Google/Apple TEST identities, sign-out confirm, checkout guard, pickup totals 27.35/2.39/4.10/33.84, tip 20%->5.47/35.21 and None removes row, delivery totals 27.35+5.00 fee/2.83 tax/4.10 tip/39.28, delivery instructions, mock payment sheet with TEST MODE + apple-pay + mock-pay, cancel -> checkout-error 'Payment cancelled', duplicate-submission prevention (double-click place-order yields single sheet; idempotency yields single order), order confirmation title 'Order PZ-1001 received!' + ETA window, orders list card with 'Order Received' status + 3 items + Delivery + $39.28, tapping card reopens details, order-done-button dismisses to Orders tab, Account shows saved '123 Test St' + Visa 4242 + TEST badge + remove-address button). ONE UX bug found: after Save Address in checkout, the newly created address is NOT auto-selected, so place-order-button silently no-ops (blocked) even though the checkout-address-hint remains visible. User must manually tap the address radio to proceed. Also noted: on delivery flow, the address hint remains visible when total row is shown — this creates ambiguity because the totals already include the $5.00 delivery fee based on fulfillment alone (not address).",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [
+      {
+        "component": "AddressSection (src/components/checkout/AddressSection.tsx) + checkout.tsx",
+        "issue": "After user fills address-street-input/zip and clicks address-save-button, the new address is added via onAdd() but NOT auto-selected. `selectedAddressId` was initialized from addresses[0]?.id at mount (was empty) so it stays null. Result: place-order-button remains blocked (opacity 0.6), silently no-ops on tap, and checkout-address-hint stays visible. User has no clear indication that they must now tap the radio to select the new address.",
+        "selector": "address-save-button -> address-option-<id>",
+        "priority": "HIGH"
+      }
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Global (react-native-web)", "issues": ["Persisting console warning: 'shadow*' style props are deprecated. Use boxShadow. Carried over from iterations 1-2."]}
+    ]
+  },
+  "test_report_links": [],
+  "action_items": [
+    "In AddressSection.save() OR in checkout.tsx onAdd handler, call onSelect(newAddress.id) after adding. Suggested fix: change checkout.tsx `onAdd={addAddress}` to a wrapper that captures the returned id (or use a useEffect that watches addresses.length and setSelectedAddressId(addresses[addresses.length-1].id) when null). Alternatively AddressSection.save can call onSelect internally. This is the ONLY blocker to a smooth first-time delivery order.",
+    "Optional: dim/disable place-order-button visually or show inline hint 'Select a delivery address' next to the button (current hint sits far below and may be off-screen with keyboard open).",
+    "Optional (carried from iter 1/2): migrate deprecated shadow* -> boxShadow to silence RN Web console warnings."
+  ],
+  "critical_code_review_comments": [
+    "checkout.tsx line 51 `useState<string | null>(addresses[0]?.id ?? null)` — the initial value is captured only at mount; after addAddress mutates state, there is no effect to auto-select the newly-added one. This is the root cause of the delivery blocker.",
+    "orderService.placeOrder idempotency key is a ref generated once per checkout mount (`idem-${Date.now()}-${rand}`). After a successful order+router.replace to /order/[id] the checkout mounts anew next time, so a new key is generated — GOOD. Duplicate double-click within the SAME mount reuses the key — verified: only 1 order in Orders list even with double-clicked mock-pay.",
+    "MockPaymentSheet.pay() has `if (processing) return` — good UI-level guard; verified by double-clicking mock-pay-button rapidly, only one onResult('success') fires.",
+    "checkout.tsx startPayment: `if (placing || blocked || lines.length === 0) return` — good guard; but SILENTLY returns when blocked (no visual feedback beyond hint text). Consider a haptic/toast when user taps a blocked button.",
+    "authService.signInWithEmail correctly hashes with per-user salt (SHA-256 via expo-crypto); demo user seeded idempotently via ensureDemoUser; verified maria@pietros.app/pizza123 works and wrong password throws 'Incorrect email or password.'",
+    "Sign-out uses window.confirm on web via Platform.OS check — correctly dismissable and returns to signed-out state.",
+    "Google/Apple placeholder paths in authService correctly return labeled TEST identities keyed by externalId (`google-test-user`, `apple-test-user`) so re-signing in reuses the same StoredUser record."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A (skipped per request)", "frontend": "13/13 scenarios functionally pass; 1 UX bug (address auto-select) impacts first-time delivery UX"},
+  "test_credentials": "maria@pietros.app / pizza123 (mock demo, seeded automatically). Placeholder Google/Apple flow produces TEST identities google.test@pietros.app / apple.test@pietros.app.",
+  "seed_data_creation": "Cleared localStorage between independent scenarios. Freshly created ephemeral users test.user+<ts>@example.com / secret1 during signup validation tests.",
+  "retest_needed": true,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "TestIDs verified in Phase 3: sign-in-screen, sign-in-close-button, auth-name-input, auth-email-input, auth-password-input, auth-submit-button, auth-toggle-mode, auth-error, auth-test-mode-note, google-sign-in-button, apple-sign-in-button, account-signin-button, account-user-name, account-signout-button, account-profile-card, account-remove-address-<id>, checkout-signin-required, checkout-signin-button, checkout-screen, checkout-back-button, checkout-empty, fulfillment-segment, address-section, address-option-<id>, address-add-button, address-label-input, address-street-input, address-zip-input, address-save-button, delivery-instructions-input, tip-segment, place-order-button, checkout-error, checkout-address-hint, mock-payment-sheet, payment-sheet-cancel, apple-pay-button, mock-pay-button, breakdown-subtotal, breakdown-tax, breakdown-delivery (NOTE: NOT breakdown-fee), breakdown-tip, breakdown-total, order-screen, order-confirm-title, order-eta-window, order-done-button, order-not-found, order-notfound-back, orders-screen, orders-signin-button, order-card-PZ-<id>. Segmented controls: click by visible text ('Pickup', 'Delivery +$5.00', 'None', '10%', '15%', '20%'). window.confirm on Sign Out — attach page.on('dialog', accept). Stacked modals confirmed: cart-screen and checkout-screen coexist in DOM after navigating to /checkout — always scope with page.get_by_test_id('checkout-screen').get_by_test_id(...). ETA formatting: 'HH:MM AM/PM – HH:MM AM/PM' (em-dash, not hyphen).",
+  "rca_of_the_issue": {
+    "bug": "New address not auto-selected after Save Address in delivery checkout",
+    "root_cause": "checkout.tsx line 51 initializes `selectedAddressId` from `addresses[0]?.id ?? null` once at mount. When user is on first-time checkout (addresses.length===0), selectedAddressId is null. AddressSection.save() calls `onAdd(...)` which updates authStore.addresses via addAddress action, but there is no effect in checkout.tsx that watches the addresses array and picks the freshly-added id. So `blocked = isDelivery && !selectedAddress` stays true. place-order-button's onPress (startPayment) early-returns silently.",
+    "reproduction": "1) Fresh localStorage. 2) Sign in as maria@pietros.app/pizza123. 3) Home -> Reorder -> Cart -> Checkout. 4) Switch fulfillment to 'Delivery +$5.00'. 5) Fill address-street-input and address-zip-input. 6) Click address-save-button. 7) Observe address appears with radio-button-OFF icon. 8) Tap place-order-button -> nothing happens; mock-payment-sheet does not open; checkout-address-hint remains visible.",
+    "mitigation": "In checkout.tsx, wrap addAddress so that after adding, the newly-returned id is passed to setSelectedAddressId. Cleanest: change authStore.addAddress to return the new address; then in CheckoutScreen do `onAdd={(a) => { const created = addAddress(a); setSelectedAddressId(created.id); }}`. OR simpler: add `useEffect(() => { if (!selectedAddressId && addresses.length > 0) setSelectedAddressId(addresses[addresses.length-1].id); }, [addresses, selectedAddressId]);`."
+  }
+}

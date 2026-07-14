@@ -1,0 +1,144 @@
+{
+  "project_context": {
+    "app_name": "Pietro's Pizzeria App",
+    "vibe": "Warm, local, trustworthy, premium-feeling native iOS experience",
+    "platform": "React Native (Expo, iOS priority)",
+    "audience": "Non-technical repeat customers in Roscoe, IL"
+  },
+  "theme": {
+    "colors": {
+      "light": {
+        "primary": "#D32F2F",
+        "primaryForeground": "#FFFFFF",
+        "background": "#F2F2F7",
+        "card": "#FFFFFF",
+        "text": "#1C1C1E",
+        "textMuted": "#8E8E93",
+        "border": "#E5E5EA",
+        "success": "#34C759",
+        "warning": "#FF9500",
+        "error": "#FF3B30",
+        "surfaceTint": "#FDE8E8"
+      },
+      "dark": {
+        "primary": "#FF453A",
+        "primaryForeground": "#FFFFFF",
+        "background": "#000000",
+        "card": "#1C1C1E",
+        "text": "#FFFFFF",
+        "textMuted": "#98989D",
+        "border": "#38383A",
+        "success": "#32D74B",
+        "warning": "#FF9F0A",
+        "error": "#FF453A",
+        "surfaceTint": "#331616"
+      }
+    }
+  },
+  "typography": {
+    "strategy": "Sleek and highly legible for iOS. Dynamic Type compatibility is required.",
+    "fontFamily": {
+      "heading": "Manrope",
+      "body": "Manrope",
+      "accent": "Playfair Display"
+    },
+    "sizes": {
+      "h1": 34,
+      "h2": 28,
+      "h3": 22,
+      "bodyLarge": 17,
+      "bodyRegular": 15,
+      "caption": 13
+    },
+    "weights": {
+      "regular": "400",
+      "medium": "500",
+      "bold": "700",
+      "black": "900"
+    }
+  },
+  "grids_layouts": {
+    "spacing_scale": [4, 8, 12, 16, 24, 32, 48, 64],
+    "patterns": {
+      "screen_padding": 16,
+      "card_padding": 16,
+      "section_gap": 32,
+      "item_gap": 12
+    },
+    "cards": "Subtle iOS-style shadows in light mode (e.g., shadowOpacity: 0.1, shadowRadius: 8). In dark mode, rely on surface color (#1C1C1E) without shadows. Border radius: 16px to 24px."
+  },
+  "motion": {
+    "strategy": "Smooth, native iOS spring-based transitions.",
+    "interactions": "Scale down slightly on press (0.95-0.98 scale) using react-native-reanimated. Apply expo-haptics (impactLight or impactMedium) on key actions like 'Add to Cart' or selecting a topping.",
+    "page_transitions": "Native stack push/pop via Expo Router."
+  },
+  "visual_enhancers": {
+    "haptics": "Mandatory for Cart addition, Order submission, and Pizza Builder half/half toggles.",
+    "bottom_sheets": "Use native-feeling modal bottom sheets for filters and pizza configuration.",
+    "blur_effects": "Use Expo BlurView for sticky headers and bottom tab bars to maintain iOS contextual depth."
+  },
+  "component_guidelines": {
+    "buttons": "Pill-shaped (borderRadius: 9999). Large tap targets (minHeight: 50). Solid primary color for main CTA, tinted translucent for secondary.",
+    "pizza_builder": "Segmented controls for Left/Right/Whole toppings. Sticky bottom bar for the 'Live Price Ticker' and 'Add to Order' button. High clarity, no hidden costs.",
+    "loyalty_card": "Visual punch-card with 10 slots. Use animated checkmarks or pizza icons filling in the slots.",
+    "order_tracking": "Uber Eats-style milestone card. Animated progress line. State indicators (Received, Preparing, In Oven, Quality Check, Out for Delivery)."
+  },
+  "accessibility": {
+    "tap_targets": "Minimum 44x44 points for all interactive elements.",
+    "contrast": "Ensure text contrast meets WCAG AA standards. Never use pure transparent backgrounds over images for text.",
+    "voice_over": "Include accessibilityLabel and accessibilityRole on all custom interactive elements.",
+    "dynamic_type": "Do not hardcode font sizes where it breaks layout; allow text to wrap."
+  },
+  "media": {
+    "images": "Use high-quality, warm, inviting food photography. Images should have a subtle dark gradient overlay at the bottom if text is placed over them."
+  },
+  "image_urls": {
+    "pizza_hero": {
+      "url": "https://images.unsplash.com/photo-1593504049359-74330189a345?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjY2NzN8MHwxfHNlYXJjaHwxfHxwcmVtaXVtJTIwcGl6emElMjBzbGljZSUyMGRhcmslMjBiYWNrZ3JvdW5kfGVufDB8fHx8MTc4Mzk3MDY5Nnww&ixlib=rb-4.1.0&q=85",
+      "category": "Hero Section / Featured Pizza"
+    },
+    "pizza_category": {
+      "url": "https://images.unsplash.com/photo-1613564834361-9436948817d1?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjY2NzN8MHwxfHNlYXJjaHwyfHxwcmVtaXVtJTIwcGl6emElMjBzbGljZSUyMGRhcmslMjBiYWNrZ3JvdW5kfGVufDB8fHx8MTc4Mzk3MDY5Nnww&ixlib=rb-4.1.0&q=85",
+      "category": "Menu - Pizza"
+    },
+    "chicken_category": {
+      "url": "https://images.unsplash.com/photo-1426869981800-95ebf51ce900?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjAzNzl8MHwxfHNlYXJjaHwzfHxmcmllZCUyMGNoaWNrZW4lMjBwaWVjZXN8ZW58MHx8fHwxNzgzOTcwNjk2fDA&ixlib=rb-4.1.0&q=85",
+      "category": "Menu - Broaster Chicken"
+    },
+    "sandwich_category": {
+      "url": "https://images.unsplash.com/photo-1554433607-66b5efe9d304?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NTYxODl8MHwxfHNlYXJjaHwyfHxpdGFsaWFuJTIwc3ViJTIwc2FuZHdpY2h8ZW58MHx8fHwxNzgzOTcwNjk2fDA&ixlib=rb-4.1.0&q=85",
+      "category": "Menu - Sandwiches"
+    },
+    "appetizer_category": {
+      "url": "https://images.unsplash.com/photo-1766589152198-38630c391dfb?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NDk1NzZ8MHwxfHNlYXJjaHwxfHxvbmlvbiUyMHJpbmdzJTIwcGxhdGV8ZW58MHx8fHwxNzgzOTcwNzA2fDA&ixlib=rb-4.1.0&q=85",
+      "category": "Menu - Appetizers"
+    },
+    "dessert_category": {
+      "url": "https://images.unsplash.com/photo-1710106519622-8c49d0bcff2f?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NTY2Nzd8MHwxfHNlYXJjaHwyfHx0aXJhbWlzdSUyMGRlc3NlcnR8ZW58MHx8fHwxNzgzOTcwNjk2fDA&ixlib=rb-4.1.0&q=85",
+      "category": "Menu - Desserts"
+    },
+    "interior_warm": {
+      "url": "https://images.unsplash.com/photo-1542018508502-daaee0fb76c2?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjA1NTZ8MHwxfHNlYXJjaHwzfHxwaXp6ZXJpYSUyMHJlc3RhdXJhbnQlMjBpbnRlcmlvciUyMHdhcm18ZW58MHx8fHwxNzgzOTcwNjk3fDA&ixlib=rb-4.1.0&q=85",
+      "category": "Sign-In Background / Loyalty Header"
+    }
+  },
+  "instructions_to_main_agent": [
+    "You are building an Expo React Native iOS application. USE React Native `StyleSheet`, `View`, `Text`, `TouchableOpacity`, `Pressable`, `Image`. DO NOT output HTML/Tailwind CSS.",
+    "Implement Expo Router for all navigation.",
+    "Ensure both Light Mode and Dark Mode are supported using `useColorScheme()`.",
+    "Implement the UI directly using standard React Native components; NO generic external UI kits (no NativeBase, no UI Kitten) - build bespoke, sleek components.",
+    "Load fonts via `expo-google-fonts` (`@expo-google-fonts/manrope` and `@expo-google-fonts/playfair-display`).",
+    "Use `expo-haptics` for tactile feedback on buttons and toggles.",
+    "Use `react-native-reanimated` for smooth entrance animations and press interactions.",
+    "Add `testID` attributes to all interactive and key informational elements (equivalent to data-testid)."
+  ],
+  "UNIVERSAL_GUIDELINES_FOR_MAIN_AGENT": [
+    "Never use generic placeholder text or empty grey boxes for images; strictly use the provided image URLs.",
+    "Prioritize optical alignment. Add extra padding around text if there is an icon next to it.",
+    "Do not use dark colors as background gradients. Use solid colors and rely on BlurViews for depth.",
+    "Every button press must feel alive (opacity change, scale down, haptic feedback). Static is dead.",
+    "Provide clear transparent pricing in the cart - Subtotal, Tax, Delivery, Tip breakdown.",
+    "Never use fully transparent backgrounds where text readability might be compromised. Always use a blur or a tint.",
+    "Create a native-feeling experience that rivals Apple's own apps: prioritize clarity, large typography for data, and smooth physics."
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "summary": "Phase 1 frontend E2E test of Pietro's Pizzeria Expo web build at 390x844 mobile viewport. All 6 requested feature areas verified: Home screen elements & testIDs, Menu grid with 8 category cards, Pizza category detail (all sizes/prices/sides/back button), verbatim price spot-checks across 7 other categories, tab-bar navigation (Home/Menu/Orders/Account), and Phase-2 window.alert dialogs on Reorder & Featured Customize buttons. No blocking issues found.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Global (react-native-web)", "issues": ["Console warning: 'shadow*' style props are deprecated. Use boxShadow. Non-blocking, but should be migrated for RN Web / RN 0.76+ compatibility."]}
+    ]
+  },
+  "test_report_links": [],
+  "action_items": [
+    "Optional: migrate deprecated shadow* style props to boxShadow to silence RN Web console warning."
+  ],
+  "critical_code_review_comments": [
+    "Menu data (menu.ts) uses prices-in-cents consistently and is the verbatim source of truth — good.",
+    "Family Trays labels items as 'Lasagna' inside a 'Full Trays' section rather than 'Full Lasagna' as a single string; test-facing text matches data intent. No change needed.",
+    "Broaster chicken renders '4 Piece Chicken' (not '4pc') — matches data; correct."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A (skipped per request)", "frontend": "100%"},
+  "test_credentials": "N/A — no auth in Phase 1",
+  "seed_data_creation": "None",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "App is Expo Router + react-native-web. Use viewport 390x844. testID renders as data-testid. window.alert is used for Phase-2 stubs — attach page.on('dialog') and accept. Metro bundling takes ~5-8s on first load. Verified testIDs on Home: home-greeting, order-again-card, order-again-total, start-new-order-button, specials-row, featured-pizza-card, favorites-row, loyalty-progress-card, reorder-button, featured-customize-button. Menu: menu-screen, category-card-<slug> for 8 categories. Category detail: category-screen-<slug>, category-back-button. Orders: orders-screen. Account: account-screen. Tab bar navigation via text labels 'Home'/'Menu'/'Orders'/'Account' works reliably.",
+  "verified_content": {
+    "home": ["Buonasera, Maria", "$27.35 subtotal", "3 specials cards", "from $21.05 featured", "4 of 10 punches loyalty", "Start New Order CTA"],
+    "phase2_alerts": ["Reorder alert: 'In Phase 2 this will pre-fill your cart with this exact order.'", "Featured Customize alert: 'Pizza Builder — The full builder with live pricing arrives in Phase 2.'"],
+    "menu_categories_present": ["pizza","broaster-chicken","appetizers","sandwiches","dinners","desserts","family-trays","lunch-specials"],
+    "pizza_prices": ["Cheese 12\"$12.35 / 14\"$13.35 / 16\"$14.35 / 10\" GF $13.35 / 10\" GF Cauliflower $14.35","Pietro's Thick/Pan/Stuffed rows present","Pietro's Deluxe $21.05/$23.05/$25.05","Sides: Sauce $0.90, Hot Giardiniera $1.40"],
+    "spot_checks": ["Broaster: $9.85, $58.10, 24-HR NOTICE badge","Appetizers: Fried Pickles $7.00, Fried Ravioli $8.45","Sandwiches: Italian Beef $9.35, Calzone $9.60, 'Added topping $0.90'","Dinners: Shrimp Parm $12.85","Desserts: Lava Cake $4.95","Family Trays: Lasagna $85.00 with 24-HR NOTICE, Pietro's Salad $34.00 / $18.00","Lunch Specials: Personal Pizza $5.50, Pizza by the Slice $4.20"],
+    "orders": "'No orders yet' empty state visible",
+    "account": "Phase 3 sign-in notice + Visit Us with '5724 Elevator Rd, Roscoe, IL 61073', '(815) 623-2112', hours all visible"
+  }
+}
